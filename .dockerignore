@@ -1,0 +1,14 @@
+**/.git
+**/.gitignore
+**/.vs
+**/bin
+**/obj
+**/node_modules
+**/.turbo
+**/*.user
+**/productlocator.db
+**/productlocator.db-shm
+**/productlocator.db-wal
+**/appsettings.Development.json
+**/DEVELOPMENT.md
+**/*.md

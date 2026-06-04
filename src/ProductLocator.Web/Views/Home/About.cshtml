@@ -1,0 +1,11 @@
+@using Microsoft.AspNetCore.Localization
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.Culture.Name ?? "ar";
+    var isRtl = culture == "ar";
+    string T(string ar, string en) => isRtl ? ar : en;
+    ViewData["Title"] = T("عن الشركة", "About Us");
+}
+<div class="max-w-4xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
+    <h1 class="text-4xl font-bold text-gray-900 mb-6">@T("عن الشركة", "About Us")</h1>
+    <p class="text-lg text-gray-600 leading-relaxed">@T("منصة تحديد المنتجات هي منصة رقمية متكاملة تتيح لك العثور على منتجاتنا في أقرب المتاجر والموزعين إليك.", "Product Locator Platform is a comprehensive digital platform that lets you find our products at the nearest stores and distributors.")</p>
+</div>

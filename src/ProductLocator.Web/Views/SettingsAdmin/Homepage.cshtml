@@ -1,0 +1,67 @@
+@using Microsoft.AspNetCore.Localization
+@using ProductLocator.Domain.Entities
+@model List<HomepageSection>
+
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.Culture.Name ?? "ar";
+    var isRtl = culture == "ar";
+    string T(string ar, string en) => isRtl ? ar : en;
+    ViewData["Title"] = T("منشئ الصفحة الرئيسية", "Homepage Builder");
+    Layout = "_AdminLayout";
+
+    var sectionLabels = new Dictionary<string, (string Ar, string En)>
+    {
+        ["hero"] = ("قسم الهيرو", "Hero Section"),
+        ["featured"] = ("المنتجات المميزة", "Featured Products"),
+        ["categories"] = ("الفئات", "Categories"),
+        ["latest"] = ("أحدث المنتجات", "Latest Products"),
+        ["map"] = ("خريطة المواقع", "Locations Map"),
+        ["statistics"] = ("الإحصائيات", "Statistics"),
+        ["about"] = ("عن الشركة", "About"),
+        ["partners"] = ("الشركاء", "Partners"),
+        ["contact"] = ("التواصل", "Contact")
+    };
+}
+
+<div class="bg-white rounded-2xl shadow-sm p-6">
+    <p class="text-sm text-gray-500 mb-6">@T("اسحب الأقسام لإعادة ترتيبها. انقر على زر التبديل لإظهار/إخفاء القسم.", "Drag sections to reorder. Click toggle to show/hide.")</p>
+
+    <ul id="sectionsList" class="space-y-3">
+        @foreach (var sec in Model.OrderBy(s => s.SortOrder))
+        {
+            var label = sectionLabels.TryGetValue(sec.SectionKey, out var lbl) ? (isRtl ? lbl.Ar : lbl.En) : sec.SectionKey;
+            <li class="flex items-center gap-4 bg-gray-50 border border-gray-100 rounded-xl px-5 py-4 cursor-grab active:cursor-grabbing"
+                data-id="@sec.Id">
+                <svg class="w-5 h-5 text-gray-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16" />
+                </svg>
+                <span class="flex-1 font-medium text-gray-800">@label</span>
+                <form method="post" action="/admin/settings/togglesection">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@sec.Id" />
+                    <button type="submit"
+                            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors @(sec.IsVisible ? "bg-blue-600" : "bg-gray-200")">
+                        <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform @(sec.IsVisible ? (isRtl ? "-translate-x-6" : "translate-x-6") : (isRtl ? "-translate-x-1" : "translate-x-1"))"></span>
+                    </button>
+                </form>
+            </li>
+        }
+    </ul>
+</div>
+
+@section Scripts {
+<script>
+    const list = document.getElementById('sectionsList');
+    const sortable = Sortable.create(list, {
+        animation: 150,
+        onEnd: () => {
+            const ids = [...list.querySelectorAll('[data-id]')].map(el => parseInt(el.dataset.id));
+            fetch('/admin/settings/reordersections', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': document.querySelector('[name=__RequestVerificationToken]').value },
+                body: JSON.stringify(ids)
+            });
+        }
+    });
+</script>
+}

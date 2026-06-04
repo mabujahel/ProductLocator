@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <!-- Main gradient background -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a"/>
+      <stop offset="100%" style="stop-color:#1e1b4b"/>
+    </linearGradient>
+    <!-- Blue accent gradient -->
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2563eb"/>
+      <stop offset="100%" style="stop-color:#7c3aed"/>
+    </linearGradient>
+    <!-- Card gradient -->
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e293b;stop-opacity:1"/>
+      <stop offset="100%" style="stop-color:#0f172a;stop-opacity:1"/>
+    </linearGradient>
+    <!-- Green badge -->
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#059669"/>
+      <stop offset="100%" style="stop-color:#10b981"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softShadow">
+      <feDropShadow dx="0" dy="4" stdDeviation="12" flood-color="rgba(0,0,0,0.5)"/>
+    </filter>
+    <filter id="cardShadow">
+      <feDropShadow dx="0" dy="8" stdDeviation="20" flood-color="rgba(0,0,0,0.6)"/>
+    </filter>
+  </defs>
+
+  <!-- ── Background ── -->
+  <rect width="1200" height="630" fill="url(#bgGrad)"/>
+
+  <!-- Decorative circles -->
+  <circle cx="1050" cy="80"  r="180" fill="#2563eb" opacity="0.06"/>
+  <circle cx="150"  cy="550" r="140" fill="#7c3aed" opacity="0.07"/>
+  <circle cx="600"  cy="315" r="400" fill="#1e40af" opacity="0.03"/>
+
+  <!-- Grid dots pattern (top-right area) -->
+  <g opacity="0.08">
+    <circle cx="800" cy="50"  r="2" fill="white"/><circle cx="840" cy="50"  r="2" fill="white"/><circle cx="880" cy="50"  r="2" fill="white"/><circle cx="920" cy="50"  r="2" fill="white"/><circle cx="960" cy="50"  r="2" fill="white"/><circle cx="1000" cy="50" r="2" fill="white"/><circle cx="1040" cy="50" r="2" fill="white"/><circle cx="1080" cy="50" r="2" fill="white"/>
+    <circle cx="800" cy="90"  r="2" fill="white"/><circle cx="840" cy="90"  r="2" fill="white"/><circle cx="880" cy="90"  r="2" fill="white"/><circle cx="920" cy="90"  r="2" fill="white"/><circle cx="960" cy="90"  r="2" fill="white"/><circle cx="1000" cy="90" r="2" fill="white"/><circle cx="1040" cy="90" r="2" fill="white"/><circle cx="1080" cy="90" r="2" fill="white"/>
+    <circle cx="800" cy="130" r="2" fill="white"/><circle cx="840" cy="130" r="2" fill="white"/><circle cx="880" cy="130" r="2" fill="white"/><circle cx="920" cy="130" r="2" fill="white"/><circle cx="960" cy="130" r="2" fill="white"/><circle cx="1000" cy="130" r="2" fill="white"/><circle cx="1040" cy="130" r="2" fill="white"/><circle cx="1080" cy="130" r="2" fill="white"/>
+    <circle cx="800" cy="170" r="2" fill="white"/><circle cx="840" cy="170" r="2" fill="white"/><circle cx="880" cy="170" r="2" fill="white"/><circle cx="920" cy="170" r="2" fill="white"/><circle cx="960" cy="170" r="2" fill="white"/>
+  </g>
+
+  <!-- ── Left panel: Branding ── -->
+  <!-- Logo icon -->
+  <rect x="60" y="60" width="72" height="72" rx="18" fill="url(#blueGrad)" filter="url(#glow)"/>
+  <path d="M96 82 C87 82 80 89 80 98 C80 108 96 122 96 122 C96 122 112 108 112 98 C112 89 105 82 96 82Z"
+        fill="white" opacity="0.95"/>
+  <circle cx="96" cy="98" r="6" fill="url(#blueGrad)"/>
+
+  <!-- Project name Arabic -->
+  <text x="152" y="88" font-family="Arial,sans-serif" font-size="15" fill="#94a3b8" font-weight="400">منصة تحديد المنتجات</text>
+  <!-- Project name English -->
+  <text x="152" y="118" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="white">Product Locator Platform</text>
+
+  <!-- Divider line -->
+  <rect x="60" y="158" width="520" height="2" rx="1" fill="url(#blueGrad)" opacity="0.6"/>
+
+  <!-- ── Main headline ── -->
+  <text x="60" y="225" font-family="Arial,sans-serif" font-size="48" font-weight="800" fill="white">منصة ذكية لتحديد</text>
+  <text x="60" y="285" font-family="Arial,sans-serif" font-size="48" font-weight="800" fill="url(#blueGrad)">أماكن توفّر المنتجات</text>
+
+  <text x="60" y="335" font-family="Arial,sans-serif" font-size="18" fill="#94a3b8" font-weight="400">
+    ثنائية اللغة (عربي / إنجليزي) · خريطة تفاعلية · لوحة تحكم متكاملة
+  </text>
+
+  <!-- ── Feature badges row ── -->
+  <!-- Badge 1 -->
+  <rect x="60" y="370" width="140" height="38" rx="10" fill="#1e293b" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="130" y="394" font-family="Arial,sans-serif" font-size="15" fill="#60a5fa" text-anchor="middle" font-weight="600">ASP.NET MVC</text>
+
+  <!-- Badge 2 -->
+  <rect x="212" y="370" width="108" height="38" rx="10" fill="#1e293b" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="266" y="394" font-family="Arial,sans-serif" font-size="15" fill="#a78bfa" text-anchor="middle" font-weight="600">SQLite</text>
+
+  <!-- Badge 3 -->
+  <rect x="332" y="370" width="128" height="38" rx="10" fill="#1e293b" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="396" y="394" font-family="Arial,sans-serif" font-size="15" fill="#38bdf8" text-anchor="middle" font-weight="600">Tailwind CSS</text>
+
+  <!-- Badge 4 -->
+  <rect x="472" y="370" width="108" height="38" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+  <text x="526" y="394" font-family="Arial,sans-serif" font-size="15" fill="#34d399" text-anchor="middle" font-weight="600">Leaflet</text>
+
+  <!-- ── Feature list ── -->
+  <!-- Feature 1 -->
+  <circle cx="78" cy="462" r="8" fill="#2563eb" opacity="0.3"/>
+  <circle cx="78" cy="462" r="4" fill="#2563eb"/>
+  <text x="100" y="468" font-family="Arial,sans-serif" font-size="16" fill="#cbd5e1">18 منتج مع صور · 12 موقع بيع في 5 مدن</text>
+
+  <!-- Feature 2 -->
+  <circle cx="78" cy="500" r="8" fill="#7c3aed" opacity="0.3"/>
+  <circle cx="78" cy="500" r="4" fill="#7c3aed"/>
+  <text x="100" y="506" font-family="Arial,sans-serif" font-size="16" fill="#cbd5e1">4 أدوار: SuperAdmin · ContentManager · SalesManager · Viewer</text>
+
+  <!-- Feature 3 -->
+  <circle cx="78" cy="538" r="8" fill="#10b981" opacity="0.3"/>
+  <circle cx="78" cy="538" r="4" fill="#10b981"/>
+  <text x="100" y="544" font-family="Arial,sans-serif" font-size="16" fill="#cbd5e1">Clean Architecture · CQRS · Identity · JWT · Seed Data</text>
+
+  <!-- ── Right panel: Mock UI card ── -->
+  <rect x="660" y="40" width="500" height="555" rx="20" fill="url(#cardGrad)" filter="url(#cardShadow)" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Browser chrome -->
+  <rect x="660" y="40" width="500" height="44" rx="20" fill="#1e293b"/>
+  <rect x="660" y="62" width="500" height="22" fill="#1e293b"/>
+  <!-- browser dots -->
+  <circle cx="692" cy="62" r="6" fill="#ef4444" opacity="0.8"/>
+  <circle cx="714" cy="62" r="6" fill="#f59e0b" opacity="0.8"/>
+  <circle cx="736" cy="62" r="6" fill="#10b981" opacity="0.8"/>
+  <!-- URL bar -->
+  <rect x="760" y="52" width="280" height="20" rx="6" fill="#0f172a"/>
+  <text x="900" y="66" font-family="Arial,sans-serif" font-size="11" fill="#64748b" text-anchor="middle">productlocator.onrender.com</text>
+
+  <!-- Navbar mock -->
+  <rect x="660" y="84" width="500" height="50" fill="#0f172a"/>
+  <!-- Logo in nav -->
+  <rect x="680" y="96" width="28" height="28" rx="6" fill="url(#blueGrad)"/>
+  <text x="716" y="115" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="white">Product Locator</text>
+  <!-- Nav links -->
+  <text x="940" y="115" font-family="Arial,sans-serif" font-size="12" fill="#94a3b8">الرئيسية</text>
+  <text x="1010" y="115" font-family="Arial,sans-serif" font-size="12" fill="#94a3b8">المنتجات</text>
+  <text x="1090" y="115" font-family="Arial,sans-serif" font-size="12" fill="#94a3b8">EN</text>
+
+  <!-- Hero section mock -->
+  <rect x="660" y="134" width="500" height="120" fill="#1d4ed8" opacity="0.15"/>
+  <rect x="660" y="134" width="500" height="120" fill="url(#blueGrad)" opacity="0.12"/>
+  <text x="910" y="178" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="white" text-anchor="middle">اعثر على منتجاتنا بالقرب منك</text>
+  <!-- Search bar mock -->
+  <rect x="720" y="192" width="340" height="36" rx="10" fill="white" opacity="0.9"/>
+  <text x="830" y="216" font-family="Arial,sans-serif" font-size="13" fill="#94a3b8">ابحث عن منتج...</text>
+  <rect x="1020" y="192" width="40" height="36" rx="10" fill="#2563eb"/>
+
+  <!-- Product grid mock -->
+  <text x="680" y="285" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#94a3b8">المنتجات المميزة</text>
+
+  <!-- Product card 1 -->
+  <rect x="672" y="298" width="106" height="130" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="672" y="298" width="106" height="70" rx="10" fill="#f59e0b" opacity="0.3"/>
+  <text x="725" y="340" font-family="Arial,sans-serif" font-size="28" text-anchor="middle">🍚</text>
+  <text x="725" y="385" font-family="Arial,sans-serif" font-size="10" fill="#e2e8f0" text-anchor="middle" font-weight="600">أرز بسمتي</text>
+  <rect x="682" y="396" width="40" height="14" rx="5" fill="#059669" opacity="0.8"/>
+  <text x="702" y="407" font-family="Arial,sans-serif" font-size="9" fill="white" text-anchor="middle">متوفر</text>
+
+  <!-- Product card 2 -->
+  <rect x="790" y="298" width="106" height="130" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="790" y="298" width="106" height="70" rx="10" fill="#0ea5e9" opacity="0.3"/>
+  <text x="843" y="340" font-family="Arial,sans-serif" font-size="28" text-anchor="middle">💧</text>
+  <text x="843" y="385" font-family="Arial,sans-serif" font-size="10" fill="#e2e8f0" text-anchor="middle" font-weight="600">مياه معدنية</text>
+  <rect x="800" y="396" width="40" height="14" rx="5" fill="#059669" opacity="0.8"/>
+  <text x="820" y="407" font-family="Arial,sans-serif" font-size="9" fill="white" text-anchor="middle">متوفر</text>
+
+  <!-- Product card 3 -->
+  <rect x="908" y="298" width="106" height="130" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="908" y="298" width="106" height="70" rx="10" fill="#a855f7" opacity="0.3"/>
+  <text x="961" y="340" font-family="Arial,sans-serif" font-size="28" text-anchor="middle">🧴</text>
+  <text x="961" y="385" font-family="Arial,sans-serif" font-size="10" fill="#e2e8f0" text-anchor="middle" font-weight="600">شامبو</text>
+  <rect x="918" y="396" width="40" height="14" rx="5" fill="#059669" opacity="0.8"/>
+  <text x="938" y="407" font-family="Arial,sans-serif" font-size="9" fill="white" text-anchor="middle">متوفر</text>
+
+  <!-- Product card 4 -->
+  <rect x="1026" y="298" width="106" height="130" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="1026" y="298" width="106" height="70" rx="10" fill="#d97706" opacity="0.3"/>
+  <text x="1079" y="340" font-family="Arial,sans-serif" font-size="28" text-anchor="middle">🍯</text>
+  <text x="1079" y="385" font-family="Arial,sans-serif" font-size="10" fill="#e2e8f0" text-anchor="middle" font-weight="600">عسل طبيعي</text>
+  <rect x="1036" y="396" width="40" height="14" rx="5" fill="#059669" opacity="0.8"/>
+  <text x="1056" y="407" font-family="Arial,sans-serif" font-size="9" fill="white" text-anchor="middle">متوفر</text>
+
+  <!-- Map section mock -->
+  <text x="680" y="455" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#94a3b8">خريطة المواقع</text>
+  <rect x="672" y="465" width="460" height="110" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+  <!-- Map background tiles hint -->
+  <rect x="672" y="465" width="460" height="110" rx="10" fill="#1a2744" opacity="0.6"/>
+  <!-- Map roads hint -->
+  <line x1="720" y1="465" x2="720" y2="575" stroke="#1e3a5f" stroke-width="8"/>
+  <line x1="672" y1="510" x2="1132" y2="510" stroke="#1e3a5f" stroke-width="6"/>
+  <line x1="900" y1="465" x2="900" y2="575" stroke="#1e3a5f" stroke-width="5"/>
+  <line x1="672" y1="545" x2="1132" y2="545" stroke="#1e3a5f" stroke-width="4"/>
+  <!-- Map pins -->
+  <circle cx="780" cy="500" r="10" fill="#2563eb" opacity="0.9" filter="url(#glow)"/>
+  <circle cx="780" cy="500" r="4" fill="white"/>
+  <circle cx="920" cy="520" r="10" fill="#7c3aed" opacity="0.9" filter="url(#glow)"/>
+  <circle cx="920" cy="520" r="4" fill="white"/>
+  <circle cx="1050" cy="490" r="10" fill="#2563eb" opacity="0.9" filter="url(#glow)"/>
+  <circle cx="1050" cy="490" r="4" fill="white"/>
+  <circle cx="850" cy="540" r="8"  fill="#10b981" opacity="0.9"/>
+  <circle cx="850" cy="540" r="3"  fill="white"/>
+  <!-- Leaflet attribution hint -->
+  <text x="1125" y="570" font-family="Arial,sans-serif" font-size="8" fill="#334155" text-anchor="end">© OpenStreetMap</text>
+
+  <!-- ── Bottom bar ── -->
+  <rect x="0" y="598" width="1200" height="32" fill="#0f172a"/>
+  <!-- Tech stack pills bottom -->
+  <rect x="60" y="607" width="90" height="16" rx="5" fill="#1e293b"/>
+  <text x="105" y="619" font-family="Arial,sans-serif" font-size="10" fill="#64748b" text-anchor="middle">.NET 10 · C#</text>
+
+  <rect x="162" y="607" width="110" height="16" rx="5" fill="#1e293b"/>
+  <text x="217" y="619" font-family="Arial,sans-serif" font-size="10" fill="#64748b" text-anchor="middle">Entity Framework Core</text>
+
+  <rect x="284" y="607" width="110" height="16" rx="5" fill="#1e293b"/>
+  <text x="339" y="619" font-family="Arial,sans-serif" font-size="10" fill="#64748b" text-anchor="middle">Clean Architecture</text>
+
+  <rect x="406" y="607" width="80" height="16" rx="5" fill="#1e293b"/>
+  <text x="446" y="619" font-family="Arial,sans-serif" font-size="10" fill="#64748b" text-anchor="middle">Alpine.js</text>
+
+  <rect x="498" y="607" width="80" height="16" rx="5" fill="#1e293b"/>
+  <text x="538" y="619" font-family="Arial,sans-serif" font-size="10" fill="#64748b" text-anchor="middle">Docker Ready</text>
+
+  <!-- Version / status right -->
+  <circle cx="1100" cy="614" r="4" fill="#10b981"/>
+  <text x="1112" y="619" font-family="Arial,sans-serif" font-size="11" fill="#10b981" font-weight="600">Production Ready</text>
+</svg>

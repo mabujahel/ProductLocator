@@ -1,0 +1,51 @@
+@using Microsoft.AspNetCore.Localization
+@using ProductLocator.Domain.Entities
+@model Category
+
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.Culture.Name ?? "ar";
+    var isRtl = culture == "ar";
+    string T(string ar, string en) => isRtl ? ar : en;
+    ViewData["Title"] = T("إضافة فئة", "Add Category");
+    Layout = "_AdminLayout";
+}
+
+<form method="post" action="/admin/categories/create" enctype="multipart/form-data" class="max-w-2xl space-y-5">
+    @Html.AntiForgeryToken()
+    <div class="bg-white rounded-2xl shadow-sm p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("الاسم (عربي)", "Name (Arabic)") *</label>
+                <input name="NameAr" value="@Model.NameAr" required dir="rtl" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("الاسم (إنجليزي)", "Name (English)") *</label>
+                <input name="NameEn" value="@Model.NameEn" required dir="ltr" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("الوصف (عربي)", "Description (Arabic)")</label>
+                <textarea name="DescriptionAr" dir="rtl" rows="3" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30">@Model.DescriptionAr</textarea>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("الوصف (إنجليزي)", "Description (English)")</label>
+                <textarea name="DescriptionEn" dir="ltr" rows="3" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30">@Model.DescriptionEn</textarea>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("الترتيب", "Sort Order")</label>
+                <input name="SortOrder" value="@Model.SortOrder" type="number" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("أيقونة الفئة", "Category Icon")</label>
+                <input name="icon" type="file" accept="image/*" class="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm" />
+            </div>
+        </div>
+        <label class="flex items-center gap-3 cursor-pointer">
+            <input name="IsActive" type="checkbox" value="true" checked class="rounded border-gray-300 text-blue-600 w-4 h-4" />
+            <span class="text-sm text-gray-700">@T("نشطة", "Active")</span>
+        </label>
+    </div>
+    <div class="flex gap-3">
+        <button type="submit" class="bg-blue-600 text-white font-semibold px-8 py-2.5 rounded-xl hover:bg-blue-700 transition-colors">@T("حفظ","Save")</button>
+        <a href="/admin/categories" class="px-8 py-2.5 border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 text-sm">@T("إلغاء","Cancel")</a>
+    </div>
+</form>

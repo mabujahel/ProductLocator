@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: product-locator
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    disk:
+      name: sqlite-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Jwt__Key
+        generateValue: true
+      - key: Jwt__Issuer
+        value: ProductLocatorPlatform
+      - key: Jwt__Audience
+        value: ProductLocatorUsers
+      - key: App__BaseUrl
+        fromService:
+          type: web
+          name: product-locator
+          property: host

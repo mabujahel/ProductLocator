@@ -1,0 +1,94 @@
+@using Microsoft.AspNetCore.Localization
+@using ProductLocator.Domain.Entities
+@model List<ApplicationUser>
+
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.Culture.Name ?? "ar";
+    var isRtl = culture == "ar";
+    string T(string ar, string en) => isRtl ? ar : en;
+    ViewData["Title"] = T("إدارة المستخدمين", "Manage Users");
+    Layout = "_AdminLayout";
+}
+
+<div class="space-y-5">
+    <div class="flex justify-end">
+        <a href="/admin/users/create" class="inline-flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-blue-700">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            @T("إضافة مستخدم", "Add User")
+        </a>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50 border-b border-gray-100">
+                <tr>
+                    <th class="px-6 py-4 text-start font-semibold text-gray-600">@T("المستخدم","User")</th>
+                    <th class="px-6 py-4 text-start font-semibold text-gray-600 hidden md:table-cell">@T("البريد","Email")</th>
+                    <th class="px-6 py-4 text-start font-semibold text-gray-600">@T("الدور","Role")</th>
+                    <th class="px-6 py-4 text-start font-semibold text-gray-600">@T("الحالة","Status")</th>
+                    <th class="px-6 py-4 text-start font-semibold text-gray-600 hidden lg:table-cell">@T("آخر دخول","Last Login")</th>
+                    <th class="px-6 py-4 text-end font-semibold text-gray-600">@T("إجراءات","Actions")</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                @foreach (var user in Model)
+                {
+                    var roleColors = new Dictionary<string, string>
+                    {
+                        ["SuperAdmin"]     = "bg-blue-100 text-blue-700",
+                        ["ContentManager"] = "bg-violet-100 text-violet-700",
+                        ["SalesManager"]   = "bg-emerald-100 text-emerald-700",
+                        ["Viewer"]         = "bg-amber-100 text-amber-700",
+                    };
+                    var roleBadge = roleColors.TryGetValue(user.Role.ToString(), out var cls) ? cls : "bg-gray-100 text-gray-600";
+
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-sm shrink-0">
+                                    @user.FullNameAr[0]
+                                </div>
+                                <div>
+                                    <div class="font-medium text-gray-900">@(isRtl ? user.FullNameAr : user.FullNameEn)</div>
+                                    <div class="text-xs text-gray-400 md:hidden">@user.Email</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 hidden md:table-cell text-gray-500">@user.Email</td>
+                        <td class="px-6 py-4">
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-full @roleBadge">@user.Role</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <form method="post" action="/admin/users/toggleactive">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@user.Id" />
+                                <button type="submit"
+                                        class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors @(user.IsActive ? "bg-green-500" : "bg-gray-300")">
+                                    <span class="inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform @(user.IsActive ? (isRtl ? "-translate-x-5" : "translate-x-5") : (isRtl ? "-translate-x-1" : "translate-x-1"))"></span>
+                                </button>
+                            </form>
+                        </td>
+                        <td class="px-6 py-4 hidden lg:table-cell text-gray-400 text-xs">
+                            @(user.LastLoginAt.HasValue ? user.LastLoginAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : T("لم يدخل بعد","Never"))
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center justify-end">
+                                @if (user.Email != "admin@productlocator.com")
+                                {
+                                    <form method="post" action="/admin/users/delete"
+                                          onsubmit="return confirm('@T("حذف المستخدم؟","Delete user?")')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <button type="submit" class="text-red-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition-colors">
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

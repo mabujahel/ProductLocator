@@ -1,0 +1,108 @@
+@using Microsoft.AspNetCore.Localization
+@using ProductLocator.Application.Common
+@using ProductLocator.Application.Products.Dtos
+@model PagedResult<ProductDto>
+
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.Culture.Name ?? "ar";
+    var isRtl = culture == "ar";
+    string T(string ar, string en) => isRtl ? ar : en;
+    ViewData["Title"] = T("المنتجات", "Products");
+    var categories = ViewBag.Categories as List<ProductLocator.Domain.Entities.Category> ?? [];
+    var brands = ViewBag.Brands as List<ProductLocator.Domain.Entities.Brand> ?? [];
+    var cities = ViewBag.Cities as List<string> ?? [];
+}
+
+<div class="max-w-7xl mx-auto px-4 py-10 sm:px-6 lg:px-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">@T("جميع المنتجات", "All Products")</h1>
+
+    <div class="flex flex-col lg:flex-row gap-8">
+        <!-- Filters sidebar -->
+        <aside class="w-full lg:w-64 shrink-0">
+            <form method="get" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">@T("بحث", "Search")</label>
+                    <input name="search" value="@ViewBag.Search" type="text"
+                           placeholder="@T("اسم المنتج...", "Product name...")"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">@T("الفئة", "Category")</label>
+                    <select name="categoryId" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
+                        <option value="">@T("الكل", "All")</option>
+                        @foreach (var cat in categories)
+                        {
+                            <option value="@cat.Id" selected="@(ViewBag.CategoryId?.ToString() == cat.Id.ToString())">
+                                @(isRtl ? cat.NameAr : cat.NameEn)
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">@T("المدينة", "City")</label>
+                    <select name="city" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
+                        <option value="">@T("الكل", "All")</option>
+                        @foreach (var city in cities)
+                        {
+                            <option value="@city" selected="@(ViewBag.City == city)">@city</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-primary text-white font-semibold py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                    @T("تطبيق الفلتر", "Apply Filter")
+                </button>
+                <a href="/home/products" class="block text-center text-sm text-gray-500 hover:text-primary">@T("إعادة تعيين", "Reset")</a>
+            </form>
+        </aside>
+
+        <!-- Products grid -->
+        <div class="flex-1">
+            @if (!Model.Items.Any())
+            {
+                <div class="text-center py-20 text-gray-400">
+                    <svg class="w-16 h-16 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <p class="text-xl font-medium">@T("لا توجد منتجات", "No products found")</p>
+                </div>
+            }
+            else
+            {
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+                    @foreach (var product in Model.Items)
+                    {
+                        <partial name="_ProductCard" model="product" view-data='@(new ViewDataDictionary(ViewData) { { "isRtl", isRtl } })' />
+                    }
+                </div>
+
+                <!-- Pagination -->
+                @if (Model.TotalPages > 1)
+                {
+                    <div class="flex justify-center gap-2">
+                        @if (Model.HasPrevious)
+                        {
+                            <a href="?page=@(Model.Page-1)&search=@ViewBag.Search&categoryId=@ViewBag.CategoryId&city=@ViewBag.City"
+                               class="px-4 py-2 border border-gray-200 rounded-lg hover:border-primary hover:text-primary transition-colors">
+                                @T("السابق", "Previous")
+                            </a>
+                        }
+                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <a href="?page=@i&search=@ViewBag.Search&categoryId=@ViewBag.CategoryId&city=@ViewBag.City"
+                               class="px-4 py-2 border rounded-lg transition-colors @(i == Model.Page ? "bg-primary text-white border-primary" : "border-gray-200 hover:border-primary hover:text-primary")">
+                                @i
+                            </a>
+                        }
+                        @if (Model.HasNext)
+                        {
+                            <a href="?page=@(Model.Page+1)&search=@ViewBag.Search&categoryId=@ViewBag.CategoryId&city=@ViewBag.City"
+                               class="px-4 py-2 border border-gray-200 rounded-lg hover:border-primary hover:text-primary transition-colors">
+                                @T("التالي", "Next")
+                            </a>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

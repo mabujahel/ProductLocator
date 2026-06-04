@@ -1,0 +1,26 @@
+@using Microsoft.AspNetCore.Localization
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.Culture.Name ?? "ar";
+    var isRtl = culture == "ar";
+    string T(string ar, string en) => isRtl ? ar : en;
+    ViewData["Title"] = T("تواصل معنا", "Contact Us");
+}
+<div class="max-w-2xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
+    <h1 class="text-4xl font-bold text-gray-900 mb-8">@T("تواصل معنا", "Contact Us")</h1>
+    <form class="space-y-5">
+        @Html.AntiForgeryToken()
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">@T("الاسم", "Name")</label>
+            <input type="text" class="w-full border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/30" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">@T("البريد الإلكتروني", "Email")</label>
+            <input type="email" class="w-full border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/30" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">@T("الرسالة", "Message")</label>
+            <textarea rows="5" class="w-full border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/30"></textarea>
+        </div>
+        <button type="submit" class="bg-primary text-white font-bold px-8 py-3 rounded-xl hover:bg-primary/90 transition-colors">@T("إرسال", "Send")</button>
+    </form>
+</div>

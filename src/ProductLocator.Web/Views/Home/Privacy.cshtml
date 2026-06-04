@@ -1,0 +1,11 @@
+@using Microsoft.AspNetCore.Localization
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.Culture.Name ?? "ar";
+    var isRtl = culture == "ar";
+    string T(string ar, string en) => isRtl ? ar : en;
+    ViewData["Title"] = T("سياسة الخصوصية", "Privacy Policy");
+}
+<div class="max-w-4xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
+    <h1 class="text-4xl font-bold text-gray-900 mb-6">@T("سياسة الخصوصية", "Privacy Policy")</h1>
+    <p class="text-gray-600 leading-relaxed">@T("نحن نحترم خصوصيتك ونلتزم بحماية بياناتك الشخصية وفق أعلى معايير الأمان.", "We respect your privacy and are committed to protecting your personal data according to the highest security standards.")</p>
+</div>

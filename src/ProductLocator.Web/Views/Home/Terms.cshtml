@@ -1,0 +1,11 @@
+@using Microsoft.AspNetCore.Localization
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.Culture.Name ?? "ar";
+    var isRtl = culture == "ar";
+    string T(string ar, string en) => isRtl ? ar : en;
+    ViewData["Title"] = T("الشروط والأحكام", "Terms & Conditions");
+}
+<div class="max-w-4xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
+    <h1 class="text-4xl font-bold text-gray-900 mb-6">@T("الشروط والأحكام", "Terms & Conditions")</h1>
+    <p class="text-gray-600">@T("باستخدام هذه المنصة فإنك توافق على شروط الاستخدام.", "By using this platform you agree to the terms of use.")</p>
+</div>

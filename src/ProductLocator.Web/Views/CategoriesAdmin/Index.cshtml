@@ -1,0 +1,58 @@
+@using Microsoft.AspNetCore.Localization
+@using ProductLocator.Domain.Entities
+@model List<Category>
+
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.Culture.Name ?? "ar";
+    var isRtl = culture == "ar";
+    string T(string ar, string en) => isRtl ? ar : en;
+    ViewData["Title"] = T("إدارة الفئات", "Manage Categories");
+    Layout = "_AdminLayout";
+}
+
+<div class="space-y-5">
+    @if (User.IsInRole("SuperAdmin") || User.IsInRole("ContentManager"))
+    {
+        <div class="flex justify-end">
+            <a href="/admin/categories/create" class="inline-flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-blue-700">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                @T("إضافة فئة", "Add Category")
+            </a>
+        </div>
+    }
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        @foreach (var cat in Model)
+        {
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center shrink-0 overflow-hidden">
+                    @if (!string.IsNullOrEmpty(cat.IconUrl))
+                    { <img src="@cat.IconUrl" class="w-full h-full object-contain" /> }
+                    else
+                    { <svg class="w-6 h-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg> }
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="font-semibold text-gray-900">@(isRtl ? cat.NameAr : cat.NameEn)</div>
+                    <div class="text-xs text-gray-400">@(isRtl ? cat.NameEn : cat.NameAr)</div>
+                    <span class="text-xs px-2 py-0.5 rounded-full @(cat.IsActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500")">
+                        @(cat.IsActive ? T("نشطة","Active") : T("معطلة","Inactive"))
+                    </span>
+                </div>
+                @if (User.IsInRole("SuperAdmin") || User.IsInRole("ContentManager"))
+                {
+                    <div class="flex flex-col gap-1">
+                        <a href="/admin/categories/edit/@cat.Id" class="text-blue-600 hover:text-blue-700 p-1.5 rounded-lg hover:bg-blue-50 transition-colors">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        </a>
+                        <form method="post" action="/admin/categories/delete/@cat.Id" onsubmit="return confirm('@T("حذف الفئة؟","Delete category?")')">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="text-red-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition-colors">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

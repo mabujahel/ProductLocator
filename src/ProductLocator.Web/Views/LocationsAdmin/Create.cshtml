@@ -1,0 +1,84 @@
+@using Microsoft.AspNetCore.Localization
+@using ProductLocator.Domain.Entities
+@model Location
+
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.Culture.Name ?? "ar";
+    var isRtl = culture == "ar";
+    string T(string ar, string en) => isRtl ? ar : en;
+    ViewData["Title"] = T("إضافة موقع جديد", "Add New Location");
+    Layout = "_AdminLayout";
+}
+
+<form method="post" action="/admin/locations/create" class="max-w-3xl space-y-5">
+    @Html.AntiForgeryToken()
+
+    <div class="bg-white rounded-2xl shadow-sm p-6 space-y-5">
+        <h2 class="font-semibold text-gray-800">@T("بيانات الموقع", "Location Details")</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("الاسم (عربي)", "Name (Arabic)") *</label>
+                <input name="NameAr" value="@Model.NameAr" required dir="rtl" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("الاسم (إنجليزي)", "Name (English)") *</label>
+                <input name="NameEn" value="@Model.NameEn" required dir="ltr" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("العنوان (عربي)", "Address (Arabic)")</label>
+                <input name="AddressAr" value="@Model.AddressAr" dir="rtl" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("العنوان (إنجليزي)", "Address (English)")</label>
+                <input name="AddressEn" value="@Model.AddressEn" dir="ltr" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("المدينة", "City")</label>
+                <input name="City" value="@Model.City" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("المنطقة", "Region")</label>
+                <input name="Region" value="@Model.Region" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("نوع الموقع", "Location Type")</label>
+                <select name="LocationType" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                    <option value="متجر">@T("متجر", "Store")</option>
+                    <option value="موزع">@T("موزع", "Distributor")</option>
+                    <option value="فرع">@T("فرع", "Branch")</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("الهاتف", "Phone")</label>
+                <input name="Phone" value="@Model.Phone" type="tel" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("خط العرض", "Latitude")</label>
+                <input name="Latitude" value="@Model.Latitude" type="number" step="any" placeholder="24.7136" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("خط الطول", "Longitude")</label>
+                <input name="Longitude" value="@Model.Longitude" type="number" step="any" placeholder="46.6753" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            </div>
+            <div class="sm:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">@T("ساعات العمل", "Working Hours")</label>
+                <input name="WorkingHours" value="@Model.WorkingHours" placeholder="@T("8 صباحاً - 12 منتصف الليل", "8AM - 12AM")" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            </div>
+        </div>
+
+        <label class="flex items-center gap-3 cursor-pointer">
+            <input name="IsActive" type="checkbox" value="true" checked class="rounded border-gray-300 text-blue-600 w-4 h-4" />
+            <span class="text-sm text-gray-700">@T("نشط", "Active")</span>
+        </label>
+    </div>
+
+    <div class="flex gap-3">
+        <button type="submit" class="bg-blue-600 text-white font-semibold px-8 py-2.5 rounded-xl hover:bg-blue-700 transition-colors">
+            @T("حفظ الموقع", "Save Location")
+        </button>
+        <a href="/admin/locations" class="px-8 py-2.5 border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 transition-colors text-sm">
+            @T("إلغاء", "Cancel")
+        </a>
+    </div>
+</form>

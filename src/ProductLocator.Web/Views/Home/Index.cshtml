@@ -1,0 +1,248 @@
+@using Microsoft.AspNetCore.Localization
+@using ProductLocator.Web.Models
+@model HomeViewModel
+
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.Culture.Name ?? "ar";
+    var isRtl = culture == "ar";
+    string T(string ar, string en) => isRtl ? ar : en;
+    string S(string key) => Model.Settings.TryGetValue(key, out var v) ? v : "";
+    ViewData["Title"] = T(S("site.nameAr"), S("site.nameEn"));
+
+    bool SectionVisible(string key) => Model.HomepageSections
+        .Where(s => s.SectionKey == key && s.IsVisible).Any();
+}
+
+<!-- ====== HERO ====== -->
+@if (SectionVisible("hero"))
+{
+    <section class="relative bg-gradient-to-br from-primary via-primary/90 to-secondary text-white overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+            <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+                <defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="1"/>
+                </pattern></defs>
+                <rect width="800" height="600" fill="url(#grid)" />
+            </svg>
+        </div>
+        <div class="relative max-w-7xl mx-auto px-4 py-24 sm:py-32 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-6 leading-tight">
+                @T(S("site.sloganAr"), S("site.sloganEn"))
+            </h1>
+            <p class="text-xl text-white/80 mb-10 max-w-2xl mx-auto">
+                @T("اعثر على جميع منتجاتنا في المتاجر والموزعين القريبين منك",
+                   "Discover all our products available at stores and distributors near you")
+            </p>
+            <!-- Search bar -->
+            <form action="/home/products" method="get" class="flex flex-col sm:flex-row gap-3 max-w-2xl mx-auto">
+                <input name="search" type="text"
+                       placeholder="@T("ابحث عن منتج...", "Search for a product...")"
+                       class="flex-1 px-6 py-4 rounded-xl text-gray-900 text-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-white/50" />
+                <button type="submit"
+                        class="bg-accent hover:bg-accent/90 text-white font-bold px-8 py-4 rounded-xl text-lg shadow-lg transition-all hover:scale-105">
+                    @T("بحث", "Search")
+                </button>
+            </form>
+        </div>
+    </section>
+}
+
+<!-- ====== STATISTICS ====== -->
+@if (SectionVisible("statistics"))
+{
+    <section class="bg-white border-b">
+        <div class="max-w-7xl mx-auto px-4 py-10 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+                <div>
+                    <div class="text-4xl font-black text-primary">@Model.TotalProducts.ToString("N0")</div>
+                    <div class="text-gray-500 mt-1">@T("منتج", "Products")</div>
+                </div>
+                <div>
+                    <div class="text-4xl font-black text-primary">@Model.TotalLocations.ToString("N0")</div>
+                    <div class="text-gray-500 mt-1">@T("موقع بيع", "Locations")</div>
+                </div>
+                <div>
+                    <div class="text-4xl font-black text-primary">@Model.TotalCities.ToString("N0")</div>
+                    <div class="text-gray-500 mt-1">@T("مدينة", "Cities")</div>
+                </div>
+                <div>
+                    <div class="text-4xl font-black text-primary">365</div>
+                    <div class="text-gray-500 mt-1">@T("تحديث يومي", "Daily Updates")</div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- ====== CATEGORIES ====== -->
+@if (SectionVisible("categories") && Model.Categories.Any())
+{
+    <section class="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl font-bold text-gray-900">@T("تصفح حسب الفئة", "Browse by Category")</h2>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            @foreach (var cat in Model.Categories)
+            {
+                <a href="/home/products?categoryId=@cat.Id"
+                   class="group flex flex-col items-center p-6 bg-white rounded-2xl shadow-sm border border-gray-100 hover:border-primary hover:shadow-md transition-all">
+                    @if (!string.IsNullOrEmpty(cat.IconUrl))
+                    {
+                        <img src="@cat.IconUrl" alt="" class="w-14 h-14 object-contain mb-3 group-hover:scale-110 transition-transform" />
+                    }
+                    else
+                    {
+                        <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-3 group-hover:bg-primary/20 transition-colors">
+                            <svg class="w-7 h-7 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                            </svg>
+                        </div>
+                    }
+                    <span class="font-semibold text-gray-800 text-center group-hover:text-primary transition-colors">
+                        @(isRtl ? cat.NameAr : cat.NameEn)
+                    </span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+<!-- ====== FEATURED PRODUCTS ====== -->
+@if (SectionVisible("featured") && Model.FeaturedProducts.Any())
+{
+    <section class="bg-gray-50 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-10">
+                <h2 class="text-3xl font-bold text-gray-900">@T("المنتجات المميزة", "Featured Products")</h2>
+                <a href="/home/products?isFeatured=true" class="text-primary font-medium hover:underline">@T("عرض الكل", "View All")</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                @foreach (var product in Model.FeaturedProducts)
+                {
+                    <partial name="_ProductCard" model="product" view-data='@(new ViewDataDictionary(ViewData) { { "isRtl", isRtl } })' />
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- ====== LATEST PRODUCTS ====== -->
+@if (SectionVisible("latest") && Model.LatestProducts.Any())
+{
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-10">
+                <h2 class="text-3xl font-bold text-gray-900">@T("أحدث المنتجات", "Latest Products")</h2>
+                <a href="/home/products" class="text-primary font-medium hover:underline">@T("عرض الكل", "View All")</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                @foreach (var product in Model.LatestProducts)
+                {
+                    <partial name="_ProductCard" model="product" view-data='@(new ViewDataDictionary(ViewData) { { "isRtl", isRtl } })' />
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- ====== MAP ====== -->
+@if (SectionVisible("map"))
+{
+    <section class="bg-gray-50 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-gray-900">@T("خريطة مواقع البيع", "Store Locations Map")</h2>
+                <p class="text-gray-500 mt-2">@T("اعثر على أقرب موقع بيع إليك", "Find the nearest store location")</p>
+            </div>
+            <div id="mainMap" class="w-full h-96 rounded-2xl shadow-lg overflow-hidden border border-gray-200"></div>
+        </div>
+    </section>
+}
+
+<!-- ====== PARTNERS ====== -->
+@if (SectionVisible("partners") && Model.Partners.Any())
+{
+    <section class="py-12 border-t">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-gray-700">@T("شركاؤنا", "Our Partners")</h2>
+            </div>
+            <div class="flex flex-wrap justify-center items-center gap-8">
+                @foreach (var partner in Model.Partners)
+                {
+                    <a href="@(partner.WebsiteUrl ?? "#")" target="_blank" class="opacity-60 hover:opacity-100 transition-opacity">
+                        @if (!string.IsNullOrEmpty(partner.LogoUrl))
+                        {
+                            <img src="@partner.LogoUrl" alt="@(isRtl ? partner.NameAr : partner.NameEn)" class="h-12 object-contain" />
+                        }
+                        else
+                        {
+                            <span class="text-gray-600 font-semibold text-lg">@(isRtl ? partner.NameAr : partner.NameEn)</span>
+                        }
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- ====== CONTACT ====== -->
+@if (SectionVisible("contact"))
+{
+    <section class="bg-primary/5 py-16">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-gray-900">@T("تواصل معنا", "Contact Us")</h2>
+            </div>
+            <form class="bg-white rounded-2xl shadow-sm p-8 space-y-5">
+                @Html.AntiForgeryToken()
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">@T("الاسم", "Name")</label>
+                        <input type="text" class="w-full border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">@T("البريد الإلكتروني", "Email")</label>
+                        <input type="email" class="w-full border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">@T("الموضوع", "Subject")</label>
+                    <input type="text" class="w-full border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">@T("الرسالة", "Message")</label>
+                    <textarea rows="4" class="w-full border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/30"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-primary text-white font-bold py-3 rounded-xl hover:bg-primary/90 transition-colors">
+                    @T("إرسال الرسالة", "Send Message")
+                </button>
+            </form>
+        </div>
+    </section>
+}
+
+@section Scripts {
+<script>
+    // Leaflet map for homepage
+    const mapEl = document.getElementById('mainMap');
+    if (mapEl) {
+        const map = L.map('mainMap').setView([24.7136, 46.6753], 6);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+
+        fetch('/admin/locations/getlocationsjson')
+            .then(r => r.json())
+            .then(locations => {
+                locations.forEach(loc => {
+                    if (loc.latitude && loc.longitude) {
+                        L.marker([loc.latitude, loc.longitude])
+                            .addTo(map)
+                            .bindPopup(`<strong>${loc.nameAr || loc.nameEn}</strong><br>${loc.city || ''}<br>${loc.phone || ''}`);
+                    }
+                });
+            });
+    }
+</script>
+}

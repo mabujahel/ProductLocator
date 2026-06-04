@@ -1,0 +1,118 @@
+@using Microsoft.AspNetCore.Localization
+@using ProductLocator.Domain.Entities
+@model List<MediaFile>
+
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.Culture.Name ?? "ar";
+    var isRtl = culture == "ar";
+    string T(string ar, string en) => isRtl ? ar : en;
+    ViewData["Title"] = T("مكتبة الوسائط", "Media Library");
+    Layout = "_AdminLayout";
+}
+
+<div class="space-y-5">
+    <!-- Upload bar -->
+    <div class="bg-white rounded-2xl shadow-sm p-6" x-data="{ dragging: false }">
+        <form method="post" action="/admin/media/upload" enctype="multipart/form-data"
+              id="uploadForm"
+              class="relative border-2 border-dashed rounded-xl p-8 text-center transition-colors"
+              :class="dragging ? 'border-blue-400 bg-blue-50' : 'border-gray-200 hover:border-blue-300'"
+              @@dragover.prevent="dragging = true"
+              @@dragleave.prevent="dragging = false"
+              @@drop.prevent="dragging = false; $refs.fileInput.files = $event.dataTransfer.files; $refs.fileInput.dispatchEvent(new Event('change'))">
+            @Html.AntiForgeryToken()
+            <input type="file" name="file" x-ref="fileInput" multiple accept="image/*,video/*,.pdf"
+                   class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                   @@change="$el.closest('form').submit()" />
+            <div class="pointer-events-none">
+                <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+                <p class="text-gray-500 font-medium">@T("اسحب الملفات هنا أو انقر للاختيار", "Drag files here or click to select")</p>
+                <p class="text-xs text-gray-400 mt-1">@T("صور، فيديو، PDF", "Images, videos, PDF")</p>
+            </div>
+        </form>
+
+        <!-- Search -->
+        <form method="get" class="mt-4 flex gap-3">
+            <input name="search" value="@ViewBag.Search" type="text"
+                   placeholder="@T("بحث في الملفات...", "Search files...")"
+                   class="flex-1 border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-blue-700">
+                @T("بحث", "Search")
+            </button>
+        </form>
+    </div>
+
+    <!-- Grid -->
+    @if (!Model.Any())
+    {
+        <div class="bg-white rounded-2xl shadow-sm p-16 text-center text-gray-400">
+            <svg class="w-16 h-16 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <p class="text-lg font-medium">@T("لا توجد ملفات بعد", "No files yet")</p>
+            <p class="text-sm mt-1">@T("ارفع ملفاتك أعلاه", "Upload your files above")</p>
+        </div>
+    }
+    else
+    {
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            @foreach (var file in Model)
+            {
+                var isImage = file.MimeType?.StartsWith("image/") == true;
+                <div class="group relative bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden" x-data="{ copied: false }">
+                    <!-- Preview -->
+                    <div class="aspect-square bg-gray-50 flex items-center justify-center overflow-hidden">
+                        @if (isImage)
+                        {
+                            <img src="@file.Url" alt="@file.FileName" class="w-full h-full object-cover" loading="lazy" />
+                        }
+                        else
+                        {
+                            <svg class="w-10 h-10 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        }
+                    </div>
+
+                    <!-- Overlay on hover -->
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-2">
+                        <button @@click="navigator.clipboard.writeText('@file.Url'); copied = true; setTimeout(() => copied = false, 2000)"
+                                class="text-xs bg-white text-gray-800 px-3 py-1.5 rounded-lg font-medium w-full truncate hover:bg-gray-100 transition-colors">
+                            <span x-show="!copied">@T("نسخ الرابط", "Copy URL")</span>
+                            <span x-show="copied" x-cloak class="text-green-600">✓ @T("تم النسخ", "Copied!")</span>
+                        </button>
+                        <form method="post" action="/admin/media/delete/@file.Id"
+                              onsubmit="return confirm('@T("حذف الملف؟","Delete file?")')" class="w-full">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="text-xs bg-red-500 text-white px-3 py-1.5 rounded-lg font-medium w-full hover:bg-red-600 transition-colors">
+                                @T("حذف", "Delete")
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Filename -->
+                    <div class="p-2">
+                        <p class="text-xs text-gray-500 truncate" title="@file.FileName">@file.FileName</p>
+                        <p class="text-xs text-gray-300">@(file.Size / 1024) KB</p>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if ((int)ViewBag.TotalPages > 1)
+        {
+            <div class="flex justify-center gap-2">
+                @for (int i = 1; i <= (int)ViewBag.TotalPages; i++)
+                {
+                    <a href="?page=@i&search=@ViewBag.Search"
+                       class="px-3 py-2 border rounded-lg text-sm transition-colors @(i == (int)ViewBag.Page ? "bg-blue-600 text-white border-blue-600" : "border-gray-200 hover:border-blue-400")">
+                        @i
+                    </a>
+                }
+            </div>
+        }
+    }
+</div>

@@ -1,0 +1,176 @@
+@using Microsoft.AspNetCore.Localization
+@using System.Security.Claims
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.Culture.Name ?? "ar";
+    var isRtl = culture == "ar";
+    var dir = isRtl ? "rtl" : "ltr";
+    string T(string ar, string en) => isRtl ? ar : en;
+    var userName = User.FindFirst("nameAr")?.Value ?? User.Identity?.Name ?? "Admin";
+    var userRole = User.FindFirst("role")?.Value ?? "";
+    bool HasRole(params string[] roles) => roles.Any(r => User.IsInRole(r));
+}
+<!DOCTYPE html>
+<html lang="@culture" dir="@dir">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @T("لوحة التحكم", "Admin Panel")</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <style>
+        body { font-family: '@(isRtl ? "Tajawal" : "Inter")', sans-serif; }
+        [x-cloak] { display: none !important; }
+        .sidebar-link { @@apply flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all; }
+        .sidebar-link:hover { @@apply bg-white/10 text-white; }
+        .sidebar-link.active { @@apply bg-white text-blue-700 shadow-sm; }
+    </style>
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body class="bg-gray-100 antialiased" x-data="{ sidebarOpen: false }">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="@(isRtl ? "right-0" : "left-0") fixed lg:static inset-y-0 z-40 w-64 bg-gradient-to-b from-blue-700 to-blue-900 text-white flex flex-col transition-transform duration-300"
+               :class="sidebarOpen ? 'translate-x-0' : '@(isRtl ? "translate-x-full lg:translate-x-0" : "-translate-x-full lg:translate-x-0")'">
+
+            <!-- Logo -->
+            <div class="flex items-center gap-3 px-6 py-5 border-b border-white/10">
+                <div class="w-9 h-9 bg-white rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-blue-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="font-bold text-sm">@T("لوحة التحكم", "Admin Panel")</div>
+                    <div class="text-xs text-white/60">@T("منصة المنتجات", "Product Locator")</div>
+                </div>
+            </div>
+
+            <!-- Nav -->
+            <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+                <a href="/admin" class="sidebar-link @(Context.Request.Path == "/admin" || Context.Request.Path == "/admin/dashboard" ? "active" : "text-white/80")">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                    @T("الرئيسية", "Dashboard")
+                </a>
+
+                @if (HasRole("SuperAdmin", "ContentManager", "SalesManager", "Viewer"))
+                {
+                    <div class="pt-4 pb-2 px-4 text-xs font-semibold text-white/40 uppercase tracking-wider">@T("المحتوى", "Content")</div>
+                    <a href="/admin/products" class="sidebar-link @(Context.Request.Path.StartsWithSegments("/admin/products") ? "active" : "text-white/80")">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+                        @T("المنتجات", "Products")
+                    </a>
+                    <a href="/admin/categories" class="sidebar-link @(Context.Request.Path.StartsWithSegments("/admin/categories") ? "active" : "text-white/80")">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
+                        @T("الفئات", "Categories")
+                    </a>
+                }
+
+                @if (HasRole("SuperAdmin", "SalesManager"))
+                {
+                    <a href="/admin/locations" class="sidebar-link @(Context.Request.Path.StartsWithSegments("/admin/locations") ? "active" : "text-white/80")">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        @T("المواقع", "Locations")
+                    </a>
+                }
+
+                @if (HasRole("SuperAdmin", "ContentManager", "SalesManager"))
+                {
+                    <a href="/admin/media" class="sidebar-link @(Context.Request.Path.StartsWithSegments("/admin/media") ? "active" : "text-white/80")">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        @T("مكتبة الوسائط", "Media Library")
+                    </a>
+                }
+
+                @if (HasRole("SuperAdmin"))
+                {
+                    <div class="pt-4 pb-2 px-4 text-xs font-semibold text-white/40 uppercase tracking-wider">@T("الإدارة", "Administration")</div>
+                    <a href="/admin/users" class="sidebar-link @(Context.Request.Path.StartsWithSegments("/admin/users") ? "active" : "text-white/80")">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                        @T("المستخدمون", "Users")
+                    </a>
+                    <a href="/admin/settings" class="sidebar-link @(Context.Request.Path.StartsWithSegments("/admin/settings") ? "active" : "text-white/80")">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        @T("الإعدادات", "Settings")
+                    </a>
+                    <a href="/admin/settings/homepage" class="sidebar-link @(Context.Request.Path == "/admin/settings/homepage" ? "active" : "text-white/80")">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" /></svg>
+                        @T("منشئ الصفحة الرئيسية", "Homepage Builder")
+                    </a>
+                }
+            </nav>
+
+            <!-- User info -->
+            <div class="border-t border-white/10 p-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                        @(userName.Length > 0 ? userName[0].ToString() : "A")
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-medium text-white truncate">@userName</div>
+                        <div class="text-xs text-white/50">@userRole</div>
+                    </div>
+                    <form method="post" action="/auth/logout">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="text-white/50 hover:text-white transition-colors" title="@T("خروج", "Logout")">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Topbar -->
+            <header class="bg-white shadow-sm z-30 flex items-center justify-between px-6 h-16">
+                <div class="flex items-center gap-4">
+                    <button @@click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-500">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                    </button>
+                    <h1 class="text-lg font-semibold text-gray-800">@ViewData["Title"]</h1>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="/" target="_blank" class="text-sm text-gray-500 hover:text-primary flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                        @T("عرض الموقع", "View Site")
+                    </a>
+                    <span class="text-sm font-medium text-gray-500 hidden sm:block">@userName</span>
+                </div>
+            </header>
+
+            <!-- Flash -->
+            @if (TempData["Success"] is string success)
+            {
+                <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)"
+                     class="mx-6 mt-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl flex items-center gap-2 text-sm">
+                    <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                    @success
+                </div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)"
+                     class="mx-6 mt-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
+                    @error
+                </div>
+            }
+
+            <!-- Page content -->
+            <main class="flex-1 overflow-y-auto p-6">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobile sidebar overlay -->
+    <div x-show="sidebarOpen" x-cloak @@click="sidebarOpen = false"
+         class="fixed inset-0 bg-black/50 z-30 lg:hidden"></div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

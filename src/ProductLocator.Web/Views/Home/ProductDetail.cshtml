@@ -1,0 +1,174 @@
+@using Microsoft.AspNetCore.Localization
+@using ProductLocator.Application.Products.Dtos
+@using ProductLocator.Domain.Enums
+@model ProductDto
+
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.Culture.Name ?? "ar";
+    var isRtl = culture == "ar";
+    string T(string ar, string en) => isRtl ? ar : en;
+    var name = isRtl ? Model.NameAr : Model.NameEn;
+    var description = isRtl ? Model.DescriptionAr : Model.DescriptionEn;
+    ViewData["Title"] = name;
+    var locationsWithCoords = Model.Locations.Where(l => l.Latitude.HasValue && l.Longitude.HasValue).ToList();
+}
+
+<div class="max-w-7xl mx-auto px-4 py-10 sm:px-6 lg:px-8">
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-2 text-sm text-gray-500 mb-8">
+        <a href="/" class="hover:text-primary">@T("الرئيسية", "Home")</a>
+        <span>/</span>
+        <a href="/home/products" class="hover:text-primary">@T("المنتجات", "Products")</a>
+        <span>/</span>
+        <span class="text-gray-800 font-medium">@name</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-12">
+        <!-- Images gallery -->
+        <div x-data="{ active: '@(Model.MainImageUrl ?? Model.ImageUrls.FirstOrDefault() ?? "")' }">
+            <div class="aspect-square rounded-2xl overflow-hidden bg-gray-100 mb-4">
+                <img :src="active" alt="@name" class="w-full h-full object-cover" />
+            </div>
+            @if (Model.ImageUrls.Count > 1)
+            {
+                <div class="flex gap-3 overflow-x-auto pb-2">
+                    @if (!string.IsNullOrEmpty(Model.MainImageUrl))
+                    {
+                        <button @@click="active = '@Model.MainImageUrl'" class="shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 transition-colors"
+                                :class="active === '@Model.MainImageUrl' ? 'border-primary' : 'border-gray-200'">
+                            <img src="@Model.MainImageUrl" alt="" class="w-full h-full object-cover" />
+                        </button>
+                    }
+                    @foreach (var img in Model.ImageUrls)
+                    {
+                        <button @@click="active = '@img'" class="shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 transition-colors"
+                                :class="active === '@img' ? 'border-primary' : 'border-gray-200'">
+                            <img src="@img" alt="" class="w-full h-full object-cover" />
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Product info -->
+        <div>
+            <div class="text-sm text-primary font-medium mb-2">@(isRtl ? Model.CategoryNameAr : Model.CategoryNameEn)</div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">@name</h1>
+            @if (!string.IsNullOrEmpty(isRtl ? Model.BrandNameAr : Model.BrandNameEn))
+            {
+                <div class="text-gray-500 mb-4">@T("الماركة:", "Brand:") @(isRtl ? Model.BrandNameAr : Model.BrandNameEn)</div>
+            }
+
+            @{
+                var statusClass = Model.Status switch {
+                    AvailabilityStatus.Available => "bg-green-100 text-green-700",
+                    AvailabilityStatus.OutOfStock => "bg-red-100 text-red-700",
+                    AvailabilityStatus.ComingSoon => "bg-yellow-100 text-yellow-700",
+                    _ => "bg-gray-100 text-gray-600"
+                };
+                var statusText = Model.Status switch {
+                    AvailabilityStatus.Available => T("متوفر", "Available"),
+                    AvailabilityStatus.OutOfStock => T("نفد من المخزون", "Out of Stock"),
+                    AvailabilityStatus.ComingSoon => T("قريباً", "Coming Soon"),
+                    _ => T("متوقف", "Discontinued")
+                };
+            }
+            <span class="inline-block @statusClass text-sm font-medium px-3 py-1 rounded-full mb-6">@statusText</span>
+
+            @if (!string.IsNullOrEmpty(description))
+            {
+                <div class="prose prose-gray text-gray-600 mb-6">@description</div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.Code))
+            {
+                <div class="text-sm text-gray-500 mb-6">@T("كود المنتج:", "Product Code:") <span class="font-mono font-medium">@Model.Code</span></div>
+            }
+
+            <!-- Share buttons -->
+            <div class="flex items-center gap-3 mt-6">
+                <span class="text-sm text-gray-500">@T("شارك:", "Share:")</span>
+                <button onclick="navigator.share && navigator.share({title: '@name', url: window.location.href})"
+                        class="p-2 rounded-lg border border-gray-200 hover:border-primary hover:text-primary transition-colors">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Locations -->
+    @if (Model.Locations.Any())
+    {
+        <div class="mb-12">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">@T("مواقع توفر المنتج", "Where to Find This Product")</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                @foreach (var loc in Model.Locations)
+                {
+                    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex items-start gap-4">
+                        <div class="shrink-0 w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-900">@(isRtl ? loc.NameAr : loc.NameEn)</h3>
+                            @if (!string.IsNullOrEmpty(isRtl ? loc.AddressAr : loc.AddressEn))
+                            { <p class="text-sm text-gray-500">@(isRtl ? loc.AddressAr : loc.AddressEn)</p> }
+                            @if (!string.IsNullOrEmpty(loc.City))
+                            { <p class="text-sm text-gray-500">@loc.City</p> }
+                            @if (!string.IsNullOrEmpty(loc.Phone))
+                            { <p class="text-sm text-primary">@loc.Phone</p> }
+                            @if (!string.IsNullOrEmpty(loc.WorkingHours))
+                            { <p class="text-xs text-gray-400 mt-1">@loc.WorkingHours</p> }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (locationsWithCoords.Any())
+            {
+                <div id="productMap" class="w-full h-96 rounded-2xl shadow-sm overflow-hidden border border-gray-200"></div>
+            }
+        </div>
+    }
+
+    <!-- Similar products -->
+    @if (ViewBag.Similar is ProductLocator.Application.Common.PagedResult<ProductDto> similar && similar.Items.Any())
+    {
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">@T("منتجات مشابهة", "Similar Products")</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                @foreach (var p in similar.Items.Where(p => p.Id != Model.Id).Take(4))
+                {
+                    <partial name="_ProductCard" model="p" view-data='@(new ViewDataDictionary(ViewData) { { "isRtl", isRtl } })' />
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+@if (locationsWithCoords.Any())
+{
+    <script>
+        const map = L.map('productMap').setView([@locationsWithCoords[0].Latitude, @locationsWithCoords[0].Longitude], 10);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        const locations = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(locationsWithCoords.Select(l => new {
+            lat = l.Latitude,
+            lng = l.Longitude,
+            name = isRtl ? l.NameAr : l.NameEn,
+            address = isRtl ? l.AddressAr : l.AddressEn,
+            phone = l.Phone
+        })));
+
+        locations.forEach(loc => {
+            L.marker([loc.lat, loc.lng])
+                .addTo(map)
+                .bindPopup(`<strong>${loc.name}</strong>${loc.address ? '<br>' + loc.address : ''}${loc.phone ? '<br>' + loc.phone : ''}`);
+        });
+    </script>
+}
+}

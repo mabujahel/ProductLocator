@@ -1,0 +1,192 @@
+@using Microsoft.AspNetCore.Localization
+@using System.Globalization
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.Culture.Name ?? "ar";
+    var isRtl = culture == "ar";
+    var dir = isRtl ? "rtl" : "ltr";
+    var settings = ViewBag.SiteSettings as Dictionary<string, string> ?? new();
+    string S(string key) => settings.TryGetValue(key, out var v) ? v : "";
+    var siteName = isRtl ? S("site.nameAr") : S("site.nameEn");
+    if (string.IsNullOrEmpty(siteName)) siteName = "Product Locator";
+}
+<!DOCTYPE html>
+<html lang="@culture" dir="@dir">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @siteName</title>
+    <meta name="description" content="@(ViewData["MetaDescription"] ?? (isRtl ? S("site.sloganAr") : S("site.sloganEn")))" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.svg" />
+
+    <!-- Google Fonts: Tajawal (Arabic) + Inter (English) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '@(string.IsNullOrEmpty(S("site.primaryColor")) ? "#2563eb" : S("site.primaryColor"))',
+                        secondary: '@(string.IsNullOrEmpty(S("site.secondaryColor")) ? "#7c3aed" : S("site.secondaryColor"))',
+                        accent: '@(string.IsNullOrEmpty(S("site.accentColor")) ? "#f59e0b" : S("site.accentColor"))',
+                    },
+                    fontFamily: {
+                        sans: ['@(isRtl ? "Tajawal" : "Inter")', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        body { font-family: '@(isRtl ? "Tajawal" : "Inter")', sans-serif; }
+        [x-cloak] { display: none !important; }
+        .leaflet-container { z-index: 1; }
+    </style>
+
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50" x-data="{ mobileOpen: false }">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="/" class="flex items-center gap-2 font-bold text-xl text-primary">
+                    <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    @siteName
+                </a>
+
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex items-center gap-6">
+                    <a href="/" class="text-gray-700 hover:text-primary font-medium transition-colors">@(isRtl ? "الرئيسية" : "Home")</a>
+                    <a href="/home/products" class="text-gray-700 hover:text-primary font-medium transition-colors">@(isRtl ? "المنتجات" : "Products")</a>
+                    <a href="/home/about" class="text-gray-700 hover:text-primary font-medium transition-colors">@(isRtl ? "عن الشركة" : "About")</a>
+                    <a href="/home/contact" class="text-gray-700 hover:text-primary font-medium transition-colors">@(isRtl ? "تواصل معنا" : "Contact")</a>
+                </div>
+
+                <!-- Right side -->
+                <div class="flex items-center gap-3">
+                    <!-- Language toggle -->
+                    <a href="/home/setlanguage?lang=@(isRtl ? "en" : "ar")&returnUrl=@Context.Request.Path"
+                       class="text-sm px-3 py-1.5 rounded-full border border-gray-200 hover:border-primary hover:text-primary transition-colors font-medium">
+                        @(isRtl ? "EN" : "عربي")
+                    </a>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a href="/admin" class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+                            @(isRtl ? "لوحة التحكم" : "Dashboard")
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="/auth/login" class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+                            @(isRtl ? "تسجيل الدخول" : "Login")
+                        </a>
+                    }
+
+                    <!-- Mobile toggle -->
+                    <button @@click="mobileOpen = !mobileOpen" class="md:hidden p-2">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile menu -->
+            <div x-show="mobileOpen" x-cloak class="md:hidden border-t py-4 space-y-2">
+                <a href="/" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">@(isRtl ? "الرئيسية" : "Home")</a>
+                <a href="/home/products" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">@(isRtl ? "المنتجات" : "Products")</a>
+                <a href="/home/about" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">@(isRtl ? "عن الشركة" : "About")</a>
+                <a href="/home/contact" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">@(isRtl ? "تواصل معنا" : "Contact")</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash messages -->
+    @if (TempData["Success"] is string success)
+    {
+        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)"
+             class="fixed top-20 @(isRtl ? "right-4" : "left-4") z-50 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+            @success
+        </div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)"
+             class="fixed top-20 @(isRtl ? "right-4" : "left-4") z-50 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg">
+            @error
+        </div>
+    }
+
+    <!-- Main content -->
+    <main>
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-300 mt-16">
+        <div class="max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center gap-2 text-white font-bold text-xl mb-4">
+                        <svg class="w-7 h-7 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        </svg>
+                        @siteName
+                    </div>
+                    <p class="text-sm text-gray-400 leading-relaxed max-w-xs">
+                        @(isRtl ? S("site.sloganAr") : S("site.sloganEn"))
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-white font-semibold mb-4">@(isRtl ? "روابط سريعة" : "Quick Links")</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="/" class="hover:text-white transition-colors">@(isRtl ? "الرئيسية" : "Home")</a></li>
+                        <li><a href="/home/products" class="hover:text-white transition-colors">@(isRtl ? "المنتجات" : "Products")</a></li>
+                        <li><a href="/home/about" class="hover:text-white transition-colors">@(isRtl ? "عن الشركة" : "About")</a></li>
+                        <li><a href="/home/privacy" class="hover:text-white transition-colors">@(isRtl ? "الخصوصية" : "Privacy")</a></li>
+                        <li><a href="/home/terms" class="hover:text-white transition-colors">@(isRtl ? "الشروط والأحكام" : "Terms")</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-white font-semibold mb-4">@(isRtl ? "تواصل معنا" : "Contact")</h3>
+                    <ul class="space-y-2 text-sm">
+                        @if (!string.IsNullOrEmpty(S("site.phone")))
+                        { <li class="flex items-center gap-2"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>@S("site.phone")</li> }
+                        @if (!string.IsNullOrEmpty(S("site.email")))
+                        { <li class="flex items-center gap-2"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>@S("site.email")</li> }
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-sm text-gray-500">
+                &copy; @DateTime.Now.Year @siteName. @(isRtl ? "جميع الحقوق محفوظة." : "All rights reserved.")
+            </div>
+        </div>
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
