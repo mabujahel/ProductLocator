@@ -11,6 +11,28 @@
     var description = isRtl ? Model.DescriptionAr : Model.DescriptionEn;
     ViewData["Title"] = name;
     var locationsWithCoords = Model.Locations.Where(l => l.Latitude.HasValue && l.Longitude.HasValue).ToList();
+
+    // Pre-serialize here (top-level block) to avoid Razor syntax issues inside @section
+    var _jsonOptions = new System.Text.Json.JsonSerializerOptions
+    {
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+    var _locationsJson = locationsWithCoords.Any()
+        ? System.Text.Json.JsonSerializer.Serialize(
+            locationsWithCoords.Select(l => new {
+                lat   = l.Latitude!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                lng   = l.Longitude!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                name  = isRtl ? l.NameAr : l.NameEn,
+                addr  = isRtl ? (l.AddressAr ?? "") : (l.AddressEn ?? ""),
+                phone = l.Phone ?? ""
+            }), _jsonOptions)
+        : "[]";
+    var _lat0 = locationsWithCoords.Any()
+        ? locationsWithCoords[0].Latitude!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        : "24.7136";
+    var _lng0 = locationsWithCoords.Any()
+        ? locationsWithCoords[0].Longitude!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        : "46.6753";
 }
 
 <div class="max-w-7xl mx-auto px-4 py-10 sm:px-6 lg:px-8">
@@ -151,18 +173,12 @@
 @if (locationsWithCoords.Any())
 {
     <script>
-        const map = L.map('productMap').setView([@locationsWithCoords[0].Latitude, @locationsWithCoords[0].Longitude], 10);
+        const map = L.map('productMap').setView([@_lat0, @_lng0], 10);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; OpenStreetMap contributors'
         }).addTo(map);
 
-        const locations = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(locationsWithCoords.Select(l => new {
-            lat = l.Latitude,
-            lng = l.Longitude,
-            name = isRtl ? l.NameAr : l.NameEn,
-            address = isRtl ? l.AddressAr : l.AddressEn,
-            phone = l.Phone
-        })));
+        const locations = @Html.Raw(_locationsJson);
 
         locations.forEach(loc => {
             L.marker([loc.lat, loc.lng])
